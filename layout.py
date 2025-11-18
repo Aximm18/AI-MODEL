@@ -1,9 +1,10 @@
 import tkinter as tk
 from tkinter import Toplevel
-
 import tkinter.font as tkfont
-
-
+from pyautogui import size
+from assistant import speak
+from threading import Thread
+from hand_gesture import main
 # Color palette (centralized color variables)
 
 # Base / backgrounds
@@ -36,16 +37,17 @@ CLOSE_BTN_BG = "#ff4757"              # close/destructive button color
 TOGGLE_OFF = "#de2e2e"                # color for toggle OFF state
 TOGGLE_ON = ACCENT                      # color for toggle ON state (uses accent)
 
+HEIGHT,WIDTH = size()
 
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Gesture Control App")
-        self.geometry("900x550")
+        self.geometry(f"{HEIGHT}x{WIDTH}")
         self.config(bg=BG)
         
-        # Store test window reference
+        Thread(target=speak,args=('Hi Guys, Iam your desktop assistant',),daemon=True).start()
         self.test_window = None
         
         # Set PNG icon
@@ -211,7 +213,7 @@ class GesturePage(tk.Frame):
         # expose fonts/widgets for resizing
         self._title_label = title
         self._subtitle_label = subtitle
-        self.toggle_state = False
+        self.toggle_state = True
 
     def on_resize(self, width, height):
         # Scale fonts and toggle size based on container size
@@ -240,6 +242,24 @@ class GesturePage(tk.Frame):
         self.toggle_state = state
         status = "ON ✓" if state else "OFF ✗"
         print(f"Gesture Control: {status}")
+        intro_text = """
+Hello there, I am your personal desktop assistant, 
+ready to make your computer experience, smoother and more efficient,
+control your system, and help with various tasks, 
+just use hand gestures, and watch the magic happen, 
+let's get started, shall we?
+"""
+        if not state:
+            from time import sleep
+            Thread(target=speak, args=('Gesture control activated.',), daemon=True).start()
+            sleep(1)
+            Thread(target=speak, args=(intro_text,), daemon=True).start()
+            sleep(1)
+            Thread(target=speak, args=('Alright, let we ready your hand to control mouse.',), daemon=True).start()
+            sleep(1)
+            main()
+        else:
+            Thread(target=speak, args=('Gesture control deactivated',), daemon=True).start()
 
     def open_test_window(self):
         # Close existing test window if open
@@ -310,7 +330,7 @@ class ToggleButton(tk.Frame):
     def __init__(self, parent, command=None, size=150):
         super().__init__(parent, bg=BG)
         self.command = command
-        self.state = False
+        self.state = True  # Change from False to True
         self.size = size
 
         # label font for the canvas text (will be updated on resize)
@@ -319,12 +339,12 @@ class ToggleButton(tk.Frame):
         self.canvas = tk.Canvas(self, width=self.size, height=self.size, highlightthickness=0, bd=0, bg=BG)
         self.canvas.pack()
 
-        # initial drawing
+        # initial drawing - CHANGE THESE 3 LINES:
         pad = int(self.size * 0.1)
-        self.circle = self.canvas.create_oval(pad, pad, self.size - pad, self.size - pad, fill=TOGGLE_OFF, outline="")
+        self.circle = self.canvas.create_oval(pad, pad, self.size - pad, self.size - pad, fill=TOGGLE_ON, outline="")  # Change TOGGLE_OFF to TOGGLE_ON
         glow_pad = max(3, int(self.size * 0.07))
-        self.glow = self.canvas.create_oval(pad - glow_pad, pad - glow_pad, self.size - pad + glow_pad, self.size - pad + glow_pad, outline=TOGGLE_OFF, width=max(1, int(self.size * 0.02)))
-        self.label = self.canvas.create_text(self.size // 2, self.size // 2, text="OFF", fill=WHITE, font=self.label_font)
+        self.glow = self.canvas.create_oval(pad - glow_pad, pad - glow_pad, self.size - pad + glow_pad, self.size - pad + glow_pad, outline=TOGGLE_ON, width=max(1, int(self.size * 0.02)))  # Change TOGGLE_OFF to TOGGLE_ON
+        self.label = self.canvas.create_text(self.size // 2, self.size // 2, text="ON", fill=WHITE, font=self.label_font)  # Change "OFF" to "ON"
 
         self.canvas.bind("<Button-1>", self.toggle)
         self.canvas.bind("<Enter>", self.on_hover)

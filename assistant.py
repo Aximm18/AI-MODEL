@@ -1,19 +1,18 @@
-from gtts import gTTS
-from playsound import playsound
-import tempfile
-import os
+import pyttsx3
 
-def speak_tamil_fast(text):
-    tts = gTTS(text=text, lang='ta', slow=False)
-    with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f:
-        temp_file = f.name
-    tts.save(temp_file)
-    playsound(temp_file)
-    os.unlink(temp_file)
-
-sentences = '''
-அடுத்து இங்கிலீஷ் class la மாஸ் காட்ரோ,
-class la உள்ள யல்லா வாயும் போலக வைக்குறோம்.
-'''
-
-speak_tamil_fast(sentences)
+def speak(text):
+    engine = pyttsx3.init()
+    
+    # Ultra fast settings
+    engine.setProperty('rate', 130)  # Very fast speech (default is 200)
+    engine.setProperty('volume', 1.0)  # Maximum volume
+    
+    # Try to find Tamil voice
+    voices = engine.getProperty('voices')
+    for voice in voices:
+        if any(lang in voice.name.lower() for lang in ['tamil', 'india', 'hindi']):
+            engine.setProperty('voice', voice.id)
+            break
+    
+    engine.say(text)
+    engine.runAndWait()
